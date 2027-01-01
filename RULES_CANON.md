@@ -313,3 +313,4 @@ Before a forge the choice is a preference; after a forge it reforges at once (an
    Level 1 uses line 3 once, because lines 1 and 2 alone can only reach 4 hexagrams. AWAITING RATIFICATION. Spell dice (d2/d4/d6) remain unruled.
 2. **Cast confirmed:** Ewelings, Mersheep, Half-Goblin Tinkerwools, Lamolians, Mechanized Tinkerweaves, Noble Ewelings, Ramshorn Elves, Battlefleece Minotaurs (see `engine/avatars.js`).
 3. **Art style: realistic.** The Ewelings portrait is an animated-style stand-in. Battlefleece art is held back until its licence is confirmed.
+4. **Ramshorn Elves are winged** (commander, 2027-01-01): great spiral horns and feathered wings. The portrait is the cloaked, staff-bearing figure; the earlier wingless image is withdrawn and unassigned. The armoured winged image is also a Ramshorn Elf, held back until its "raiinmaker" licence is confirmed.
