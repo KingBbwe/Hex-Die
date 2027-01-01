@@ -12,7 +12,7 @@
     <nav>
         <ul>
             <li><strong>Auld Ewe · Hex &amp; Die</strong></li>
-            <li><a href="#" id="howToPlayBtn" style="color: var(--text-light);">How to Play</a></li>
+            <li class="nav-right"><button id="soundBtn" type="button"></button><a href="#" id="howToPlayBtn">How to Play</a></li>
         </ul>
     </nav>
 
@@ -43,7 +43,7 @@
                 <p class="card-title">Character</p>
                 <label for="characterFile">Load from identify-eweself</label>
                 <input type="file" id="characterFile" accept="application/json,.json">
-                <div id="characterInfo"></div>
+                <div class="who"><div id="avatarSlot"></div><div id="characterInfo"></div></div>
                 <div id="domainBtns" class="domain-grid" style="display:none"></div>
                 <small class="domain-hint" id="domainHint" style="display:none">Tap a profile to set the DC for the check below.</small>
             </div>
@@ -108,6 +108,12 @@
                 <p id="dmgOut"></p>
             </details>
 
+            <details id="grimoire" class="chat-manager-details">
+                <summary>Grimoire (magic chains)</summary>
+                <div class="input-group"><label for="chainHex">Starting hexagram</label><select id="chainHex"></select></div>
+                <div id="chainOut"></div>
+            </details>
+
             <div id="chatManager" class="chat-manager-container">
                 <details class="chat-manager-details">
                     <summary>Game Master Settings</summary>
@@ -155,6 +161,9 @@
 <script src="engine/skills.js"></script>
 <script src="engine/character.js"></script>
 <script src="engine/haptics.js"></script>
+<script src="engine/sound.js"></script>
+<script src="engine/avatars.js"></script>
+<script src="engine/chains.js"></script>
 <script>
 // The Chronicles of Auld Ewe — Harmonized Hex & Die page.
 // All resolution rules live in engine/hexdie.js; this file is UI, Fate Point bookkeeping,
@@ -172,6 +181,8 @@
     var fate = H.newFate(DAILY_FATE_POINTS), lastRegen = Date.now(), last = null;
     var dmg = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 };
     var character = null, domain = null, CHAR_KEY = 'auldEweActiveCharacter';
+    var SND = window.AuldEweSound, AV = window.AuldEweAvatar, avatar = null;
+    SND.only(SND.NAMES.filter(function (n) { return n !== 'forge' && n !== 'override'; }));      // those two belong to the Identity Forge
     var inactivityTimer = null, shakeEnabled = false, isShaking = false, shakeStart = 0, lastShake = 0;
 
     function rng() { var a = new Uint32Array(1); crypto.getRandomValues(a); return a[0] / 4294967296; }
@@ -216,7 +227,7 @@
         $('mitigateBtn').disabled = !live || fate.fp < 1 || last.tier !== 'D' || fate.sceneMitigation >= cap;
     }
     function addFatePoint() {
-        if (fate.fp < MAX_FATE_POINTS) { fate.fp++; saveFate(); paintFate(); sendToTelegram('fate', { points: fate.fp }); }
+        if (fate.fp < MAX_FATE_POINTS) { fate.fp++; saveFate(); paintFate(); SND.play('fate'); sendToTelegram('fate', { points: fate.fp }); }
         startInactivityTimer();
     }
 
@@ -234,6 +245,8 @@
         character = c; domain = null; fillSkills();
         if (remember) sset(CHAR_KEY, JSON.stringify(c));
         $('characterInfo').textContent = c.name + ' · ' + (c.soul.profileId || '') + ' ' + (c.soul.profileName || '') + ' · d' + c.dieTier;
+        $('avatarSlot').textContent = ''; avatar = AV.build(c); $('avatarSlot').appendChild(avatar);
+        $('chainHex').value = c.nameHexagram || 1; paintChain();
         var box = $('domainBtns'); box.textContent = ''; box.style.display = '';
         CH.DOMAINS.forEach(function (name) {
             var b = document.createElement('button'), d = c.dc[name];
@@ -244,7 +257,7 @@
                 if (x[0] === 'dm') { var dot = document.createElement('i'); dot.textContent = '· '; sp.appendChild(dot); }   // keeps the readable text 'Physical 20 · Under'
                 sp.appendChild(document.createTextNode(x[1])); b.appendChild(sp);
             });
-            b.addEventListener('click', function () { pickDomain(name); });
+            b.addEventListener('click', function () { SND.play('select'); pickDomain(name); });
             box.appendChild(b);
         });
         $('domainHint').style.display = '';
@@ -330,6 +343,7 @@
         el.className = 'tier-' + r.tier + ' ' + (r.pass ? 'pass' : 'fail');
         void el.offsetWidth; el.classList.add('reveal');                 // restart the reveal animation on every roll
         function add(tag, t, cls, parent) { var n = document.createElement(tag); if (t !== null) n.textContent = t; if (cls) n.className = cls; (parent || el).appendChild(n); return n; }
+        if (character) { var face = AV.build(character); el.appendChild(face); AV.react(face, r); }     // the reaction, where the eyes are
         add('h3', r.join.name + ' — ' + (r.pass ? 'PASS' : 'FAIL') + ' · ' + r.tierName);
         add('p', r.join.rule);
         var strip = add('div', null, 'stat-strip');
@@ -337,7 +351,7 @@
         stat('HEXAGRAM', String(r.cast), D.names[r.cast] || '');
         stat('D' + r.die, r.bolted ? 'BOLT' : String(r.roll), r.stepDownUsed ? 'from d' + r.declaredDie : '');
         var push = r.bolted ? -r.die : r.roll, mod = r.input.mod || 0;
-        stat('TOTAL', String(r.mode === 'over' ? r.castAdj + push + mod : r.input.dc + push + mod), r.mode === 'over' ? 'need ≥ ' + r.input.dc : 'cast must be ≤', r.pass ? 'pass' : 'fail');
+        stat('TOTAL', String(r.mode === 'over' ? r.castAdj + push + mod : r.input.dc + push + mod), r.mode === 'over' ? 'need ≥ ' + r.input.dc : 'cast ≤ this', r.pass ? 'pass' : 'fail');
         add('p', formula(r), 'formula');
         add('p', (domain ? cap(domain) + ' check · ' : '') + 'Mode: ' + activeSetName() + '  |  Hexagram ' + r.cast + ' (' + (D.names[r.cast] || '') + ')' +
             (r.castAdj !== r.cast ? ' → stepped ' + (r.castAdj < r.cast ? 'down' : 'up') + ' to ' + r.castAdj + ' (' + (D.names[r.castAdj] || '') + ')' : '') + '  |  d' + r.die +
@@ -356,6 +370,22 @@
         }
     }
 
+    // ---------------- Grimoire: the 8-hexagram magic progression chains ----------------
+    function paintChain() {
+        var box = $('chainOut'), n = +$('chainHex').value || 1; box.textContent = '';
+        [1, 2, 3].forEach(function (lv) {
+            var h = document.createElement('h4'), ol = document.createElement('ol'); h.textContent = 'Level ' + lv; ol.className = 'chain';
+            var steps = window.AuldEweChains.RECIPES[lv];
+            window.AuldEweChains.chain(n, lv, D.lookup).forEach(function (x, i) {
+                var li = document.createElement('li'), b = document.createElement('b'); b.textContent = x; li.appendChild(b);
+                li.appendChild(document.createTextNode(' ' + D.names[x]));
+                if (i < 7) { var sm = document.createElement('span'); sm.textContent = steps[i].length === 6 ? 'change all lines' : 'change line' + (steps[i].length > 1 ? 's ' : ' ') + steps[i].join(', '); li.appendChild(sm); }
+                ol.appendChild(li);
+            });
+            box.appendChild(h); box.appendChild(ol);
+        });
+    }
+
     // ---------------- core actions ----------------
     function rollDiceAndHexagram() {
         var b = baseDc();
@@ -363,6 +393,7 @@
         var a = adjusted();
         last = H.rollCheck(rng, { die: +$('dieType').value, mod: mods(), dc: a.dc, modeDc: b, stepDown: $('stepDownToggle').checked });
         window.AuldEweHaptic(last.tier === 'T' ? [60, 40, 140] : last.tier === 'D' ? [220] : [90]);   // Android: vibration; iPhone (iOS 18+): system tick
+        SND.play(SND.forRoll(last)); AV.react(avatar, last);
         show(last, a.shift ? 'Wounds have shifted your DC by ' + (a.dc - b > 0 ? '+' : '') + (a.dc - b) + '.' : '');
         shakeRolled(last);
         $('changingLines').style.display = 'none';
@@ -379,7 +410,7 @@
         var line = Math.floor(rng() * 6) + 1, v = H.revealLine(last, line);
         if (v.applied) last = v.result;
         var msg = 'You reveal a line of value ' + line + (v.applied ? ' — the tier rises.' : ' — the original roll stands.');
-        show(last, msg);
+        show(last, msg); SND.play('oraclize'); AV.react(avatar, last);
         var box = $('changingLines'); box.style.display = 'block'; box.textContent = 'Oraclize: ' + msg;
         saveFate(); paintFate(); startInactivityTimer();
         sendToTelegram('oraclize', { line: line, applied: v.applied, result: last });
@@ -392,7 +423,7 @@
         show(last, 'Fate Point spent: the roll is nudged up by ' + m.used + '.');
         saveFate(); paintFate(); startInactivityTimer();
     }
-    function newScene() { fate = H.newScene(fate); saveFate(); paintFate(); shakeActivity(); }
+    function newScene() { fate = H.newScene(fate); saveFate(); paintFate(); shakeActivity(); SND.play('scene'); }
     function paintDmg(msg) {
         var a = adjusted(), parts = [];
         for (var L = 1; L <= 6; L++) if (dmg[L]) parts.push(dmg[L] + '×L' + L);
@@ -493,17 +524,17 @@
             }).catch(function (e) { shakeMsg('Shake is unavailable here (needs HTTPS and a motion sensor). Press Harmonize!'); console.error(e); });
         } else on();
     }
-    function endShake() { isShaking = false; shakeCharged = false; document.body.classList.remove('shaking'); }
+    function endShake() { isShaking = false; shakeCharged = false; SND.shake(false); document.body.classList.remove('shaking'); }
     function handleShake(ev) {
         if (!shakeEnabled) return;
         var a = ev.accelerationIncludingGravity; if (!a) return;
         var now = Date.now(), mag = Math.sqrt((a.x || 0) * (a.x || 0) + (a.y || 0) * (a.y || 0) + (a.z || 0) * (a.z || 0));
         if (mag > SHAKE_THRESHOLD) {
-            if (!isShaking) { isShaking = true; shakeStart = now; shakeCharged = false; document.body.classList.add('shaking'); window.AuldEweHaptic(30); }
+            if (!isShaking) { isShaking = true; shakeStart = now; shakeCharged = false; document.body.classList.add('shaking'); window.AuldEweHaptic(30); SND.shake(true); }
             lastShake = now;
             var held = now - shakeStart;
             if (held >= MIN_SHAKE_MS) {
-                if (!shakeCharged) { shakeCharged = true; window.AuldEweHaptic(45); }          // a tick the moment it is charged
+                if (!shakeCharged) { shakeCharged = true; window.AuldEweHaptic(45); SND.play('charged'); }          // a tick the moment it is charged
                 shakeSet('charged', 'Charged! Hold still to roll', 0, 1);
             } else shakeSet('charging', 'Charging... ' + ((MIN_SHAKE_MS - held) / 1000).toFixed(1) + 's', 0, held / MIN_SHAKE_MS);
         } else if (isShaking && now - lastShake > 500) {
@@ -546,6 +577,9 @@
         if (fromHash) { if (loadCharacter(fromHash, true)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { location.hash = ''; } } }
         else { var saved = tryJSON(sget(CHAR_KEY)); if (saved) loadCharacter(saved, false); }
         $('newSceneBtn').addEventListener('click', newScene);
+        SND.button($('soundBtn'));
+        for (var h = 1; h <= 64; h++) { var op = document.createElement('option'); op.value = h; op.textContent = h + ' · ' + D.names[h]; $('chainHex').appendChild(op); }
+        $('chainHex').addEventListener('change', paintChain); paintChain();
         $('dmgBtn').addEventListener('click', rollDamage);
         $('dmgReset').addEventListener('click', function () { dmg = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }; paintDmg(''); });
         $('howToPlayBtn').addEventListener('click', function (e) {
