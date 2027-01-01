@@ -307,3 +307,9 @@ UNRULED and not built: phase-check dice and hexagram ranges, the L1-L6 line-effe
 Ram/Ewe and the age band are left to fate (unchosen, even odds). Choosing either is an override of the game's no-choice ethos and costs
 1 attribute point from the 32-point budget, in the same 24-hour session as rerolls (2 free rerolls, then 1 point each; zero floor).
 Before a forge the choice is a preference; after a forge it reforges at once (and counts as a reroll). Recorded in `creation.fateOverrides` / `creation.chosen`.
+
+## 6G. MAGIC CHAINS, CAST AND ART STYLE — COMMANDER RULINGS 2027-01-01
+1. **Magic chains recalculated.** The printed chains did not follow their own line changes (19 of 180 in the full list opened correctly; 14, 26, 34 and 43 were missing). `engine/chains.js` now derives all 192 from the King Wen table: change the stated number of lines each step (L1 2,1,2,1,2,1,2; L2 4 then 2s; L3 6, 3, then 2s), lowest lines first, never the same lines twice running, never a repeated hexagram.
+   Level 1 uses line 3 once, because lines 1 and 2 alone can only reach 4 hexagrams. AWAITING RATIFICATION. Spell dice (d2/d4/d6) remain unruled.
+2. **Cast confirmed:** Ewelings, Mersheep, Half-Goblin Tinkerwools, Lamolians, Mechanized Tinkerweaves, Noble Ewelings, Ramshorn Elves, Battlefleece Minotaurs (see `engine/avatars.js`).
+3. **Art style: realistic.** The Ewelings portrait is an animated-style stand-in. Battlefleece art is held back until its licence is confirmed.

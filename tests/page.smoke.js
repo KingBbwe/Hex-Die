@@ -207,6 +207,22 @@ function load(pre, url) {
   w = await load(x => { x.navigator.vibrate = p => { (x.__vib = x.__vib || []).push(p); return true; }; });
   w.document.getElementById('dc').value = 20; w.document.getElementById('rollButton').click();
   ok('with a Vibration API (Android) the phone vibrates and no switch is added', (w.__vib || []).length === 1 && !w.document.getElementById('hapticTap'), JSON.stringify(w.__vib));
+
+  // ---- 8. Sound, portrait, grimoire
+  { const C2 = require('../engine/character.js'), fx2 = JSON.parse(JSON.stringify(require('./fixtures/character.example.json')));
+    const go = async name => { fx2.lineage.name = name; return load(() => {}, 'file://' + file + '#' + C2.toFragment(fx2)); };
+    w = await go('Mersheep'); const q = id => w.document.getElementById(id), log = () => w.AuldEweSound.__log;
+    ok('a known lineage shows its portrait', /mersheep\.webp$/.test((q('avatarSlot').querySelector('img') || {}).src || ''), (q('avatarSlot').querySelector('img') || {}).src);
+    q('domain-physical').click(); ok('picking a profile makes the select sound', log().includes('select'));
+    let match = true; const seen = new Set();
+    for (let k = 0; k < 120; k++) { q('rollButton').click(); const cls = q('result').className, s = log().at(-1), bolt = /The Bolt/.test(q('result').textContent), want = bolt ? 'bolt' : /tier-T/.test(cls) ? (/pass/.test(cls) ? 'legendary' : 'triumph') : /tier-D/.test(cls) ? 'disaster' : 'conflict';
+      if (s !== want || !q('avatarSlot').querySelector('.av-' + (bolt ? 'B' : cls.match(/tier-(.)/)[1])) || !q('result').querySelector('.av-' + (bolt ? 'B' : cls.match(/tier-(.)/)[1]))) match = false; seen.add(s); }
+    ok('120 rolls: sound and portrait always match the result', match && seen.size >= 4, [...seen].join(','));
+    q('soundBtn').click(); const n = log().length; q('rollButton').click();
+    ok('muting stops every sound and is remembered', log().length === n && w.localStorage.getItem('auldEweSound') === 'off');
+    q('chainHex').value = '1'; q('chainHex').dispatchEvent(new w.Event('change'));
+    ok('the grimoire shows three 8-step chains', q('chainOut').querySelectorAll('ol').length === 3 && q('chainOut').querySelectorAll('li').length === 24 && /33/.test(q('chainOut').textContent));
+    w = await go('Shaggy Dwarves'); ok('a lineage without art shows a sigil', !!w.document.querySelector('#avatarSlot .av-sigil') && !w.document.querySelector('#avatarSlot img')); }
   console.log(checks.map(c => c.join('  ')).join('\n'));
   console.log('JS errors:', errors.length ? errors : 'none');
   process.exit(checks.some(c => c[0] === 'FAIL') || errors.length ? 1 : 0);
