@@ -13,4 +13,5 @@ window.TELEGRAM_BOT_TOKEN = window.TELEGRAM_BOT_TOKEN || "";
 window.TELEGRAM_CHAT_ID = window.TELEGRAM_CHAT_ID || "";
 window.HEXDIE_URL = "${HEXDIE_URL:-YOUR_HEXDIE_URL}";
 CFG
+node scripts/make-sw.js dist
 echo "built dist/: $(ls dist | tr '\n' ' ')"
