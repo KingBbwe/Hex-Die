@@ -222,7 +222,7 @@ function load(pre, url) {
     ok('muting stops every sound and is remembered', log().length === n && w.localStorage.getItem('auldEweSound') === 'off');
     q('chainHex').value = '1'; q('chainHex').dispatchEvent(new w.Event('change'));
     ok('the grimoire shows three 8-step chains', q('chainOut').querySelectorAll('ol').length === 3 && q('chainOut').querySelectorAll('li').length === 24 && /33/.test(q('chainOut').textContent));
-    w = await go('Shaggy Dwarves'); ok('a lineage without art shows a sigil', !!w.document.querySelector('#avatarSlot .av-sigil') && !w.document.querySelector('#avatarSlot img')); }
+    w = await go('Luminary Ewelings'); ok('a lineage without art shows a sigil', !!w.document.querySelector('#avatarSlot .av-sigil') && !w.document.querySelector('#avatarSlot img')); }
   console.log(checks.map(c => c.join('  ')).join('\n'));
   console.log('JS errors:', errors.length ? errors : 'none');
   process.exit(checks.some(c => c[0] === 'FAIL') || errors.length ? 1 : 0);
