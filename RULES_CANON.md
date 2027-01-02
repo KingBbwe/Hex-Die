@@ -318,3 +318,17 @@ Before a forge the choice is a preference; after a forge it reforges at once (an
 6. **More portraits ruled** (commander, 2027-01-01): Ewelings is the blue-wooled figure with extra eyes; Luminary Ewelings is the centaur in jewelled robes; Eweing Tinkerwools is the figure with brass goggles and a purple third eye (art ready, lineage not yet playable); the four-legged figure with glowing wool and fins is also a Mersheep. 13 of 15 playable lineages have art.
 7. **Cast details** (commander, 2027-01-01): the Ewelings portrait has three living eyes; the topmost jewelled eye is an ornament, so "three-eyed" stands. The moss-green caster with rings is a Half-Goblin Tinkerwool. Eweing Tinkerwools confirmed for the brass-goggles figure.
 8. **Eweing Tinkerwools are playable** (commander, 2027-01-01): the 16th lineage. Hybrid; Instrument Makers; Enhanced Perception, Mechanical Affinity, FUD Resilience; seed 3 3 2 3 4 2 2 2 2 (23 points, 9 to spend). Supersedes "not yet playable" in item 6. 14 of 16 playable lineages have art.
+
+## 6H. AETHERIX TECHNOLOGY — COMMANDER DIRECTION 2027-01-02 ("build it into the three apps as well")
+From the sources (Introduction Edited, Aetherix Codex, Personal DC, Economy, Technology and its Economy, Geography narrative):
+1. Aetherix are crystalline manifestations of the Aetherium. An attuned being works a slab within a specific frequency band to craft devices, amplify abilities or alter conditions.
+2. Attuning to aetherix is a check on the **Spiritual DC**.
+3. **Gangas and Doshis do not work with aetherix.** This overrides the looser wording in the Hex & Die app guide.
+4. Devices run on fudment crystals, with one price to acquire and another to use. Crystal Bank rates for 1 in-game Fuddy: 20 Type 1, 10 Type 2, 5 Type 3, 2 Type 4.
+READINGS, AWAITING RATIFICATION (`engine/aetherix.js`, the same file in all three apps):
+- The four frequency bands are the four DC bands (1-16, 17-32, 33-48, 49-64); a Sentient can only work slabs inside the band of their Spiritual DC.
+- A slab's frequency name is the Codex's beneficent core frequency for its hexagram, without the word "Magical".
+- Outcomes keep the ratified join table (6B). Aetherix adds no numbers of its own, and a crafted device's effect is the Game Master's word.
+- Ewelings are the three-eyed Eweings of Truesite. Elder, Luminary and Noble Ewelings and Mechanized Tinkerweaves have no homeland in the sources, so the Forge shows none.
+- SentientHub offers the 37 personal and household devices that cost 20 in-game Fuddy or less. Fud and noxite devices are not offered.
+UNRULED: mechanical effects of devices; fud and noxite devices; crafting costs; SentientHub's canister still uses placeholder rates of 1/5/10/20 per crystal, which do not match item 4.
