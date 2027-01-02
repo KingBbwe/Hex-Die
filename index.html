@@ -114,6 +114,15 @@
                 <div id="chainOut"></div>
             </details>
 
+            <details id="aetherixBox" class="chat-manager-details">
+                <summary>Aetherix (technology)</summary>
+                <p id="axInfo"></p>
+                <div class="input-group"><label for="axSlab">Slab</label><select id="axSlab"></select></div>
+                <div class="input-group"><label for="axWork">What you attempt</label><select id="axWork"></select></div>
+                <button id="axBtn" type="button">Work the aetherix</button>
+                <p class="toggle-hint">A Spiritual check. Gangas and Doshis do not work with aetherix.</p>
+            </details>
+
             <div id="chatManager" class="chat-manager-container">
                 <details class="chat-manager-details">
                     <summary>Game Master Settings</summary>
@@ -164,6 +173,7 @@
 <script src="engine/sound.js"></script>
 <script src="engine/avatars.js"></script>
 <script src="engine/chains.js"></script>
+<script src="engine/aetherix.js"></script>
 <script>
 // The Chronicles of Auld Ewe — Harmonized Hex & Die page.
 // All resolution rules live in engine/hexdie.js; this file is UI, Fate Point bookkeeping,
@@ -246,7 +256,7 @@
         if (remember) sset(CHAR_KEY, JSON.stringify(c));
         $('characterInfo').textContent = c.name + ' · ' + (c.soul.profileId || '') + ' ' + (c.soul.profileName || '') + ' · d' + c.dieTier;
         $('avatarSlot').textContent = ''; avatar = AV.build(c); $('avatarSlot').appendChild(avatar);
-        $('chainHex').value = c.nameHexagram || 1; paintChain();
+        $('chainHex').value = c.nameHexagram || 1; paintChain(); paintAetherix();
         var box = $('domainBtns'); box.textContent = ''; box.style.display = '';
         CH.DOMAINS.forEach(function (name) {
             var b = document.createElement('button'), d = c.dc[name];
@@ -316,7 +326,7 @@
     }
     function activeSetName() { var b = document.querySelector('#modeGroup .mode-button.active'); return b ? b.textContent : 'General'; }
     function paintHint() {
-        var b = baseDc();
+        var b = baseDc(); paintAetherix();
         $('modeHint').textContent = b === null ? '' :
             modeLabel(H.modeForDC(b)) + (H.twilight(b) ? ' · Twilight DC — the Ovine Pull may stir' : '');
     }
@@ -384,6 +394,27 @@
             });
             box.appendChild(h); box.appendChild(ol);
         });
+    }
+
+    // ---------------- Aetherix: a Spiritual check on a slab inside the Sentient's own frequency band ----------------
+    var AX = window.AuldEweAetherix, axBand = null;
+    function spiritualDc() { return character ? character.dc.spiritual.value : baseDc(); }
+    function paintAetherix() {
+        var dc = spiritualDc(), b = dc === null ? null : AX.band(dc), sel = $('axSlab');
+        $('axInfo').textContent = b ? 'Spiritual DC ' + dc + ' attunes you to the ' + b.name.toLowerCase() + ' frequency band, hexagrams ' + b.from + ' to ' + b.to + '.' : 'Load a Sentient, or enter your Spiritual DC above.';
+        $('axBtn').disabled = sel.disabled = !b;
+        if (!b) { sel.textContent = ''; axBand = null; return; }
+        if (axBand === dc) return; axBand = dc; sel.textContent = '';
+        AX.slabs(dc).forEach(function (h) { var o = document.createElement('option'); o.value = h; o.textContent = h + ' · ' + AX.FREQ[h]; sel.appendChild(o); });
+        sel.value = String(dc);
+    }
+    function workAetherix() {
+        if (character) pickDomain('spiritual');
+        if (baseDc() === null) return;
+        rollDiceAndHexagram();
+        var p = document.createElement('p'), el = $('result'); p.className = 'aetherix-line'; p.textContent = AX.tell($('axWork').value, +$('axSlab').value, last.pass, last.tier);
+        el.insertBefore(p, el.querySelector('.stat-strip'));
+        if (el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     // ---------------- core actions ----------------
@@ -580,6 +611,8 @@
         SND.button($('soundBtn'));
         for (var h = 1; h <= 64; h++) { var op = document.createElement('option'); op.value = h; op.textContent = h + ' · ' + D.names[h]; $('chainHex').appendChild(op); }
         $('chainHex').addEventListener('change', paintChain); paintChain();
+        AX.WORKS.forEach(function (w) { var o = document.createElement('option'); o.value = w.id; o.textContent = w.name; $('axWork').appendChild(o); });
+        $('axBtn').addEventListener('click', workAetherix); paintAetherix();
         $('dmgBtn').addEventListener('click', rollDamage);
         $('dmgReset').addEventListener('click', function () { dmg = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0 }; paintDmg(''); });
         $('howToPlayBtn').addEventListener('click', function (e) {

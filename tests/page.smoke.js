@@ -222,6 +222,11 @@ function load(pre, url) {
     ok('muting stops every sound and is remembered', log().length === n && w.localStorage.getItem('auldEweSound') === 'off');
     q('chainHex').value = '1'; q('chainHex').dispatchEvent(new w.Event('change'));
     ok('the grimoire shows three 8-step chains', q('chainOut').querySelectorAll('ol').length === 3 && q('chainOut').querySelectorAll('li').length === 24 && /33/.test(q('chainOut').textContent));
+    w = await go('Ewelings'); const sp = fx2.dc.spiritual.value, AXT = require('../engine/aetherix.js');
+    ok('aetherix offers the 16 slabs of the Spiritual band', q('axSlab').options.length === 16 && +q('axSlab').value === sp && AXT.canAttune(sp, +q('axSlab').options[0].value) && AXT.canAttune(sp, +q('axSlab').options[15].value));
+    let axOk = true; for (let k = 0; k < 40; k++) { q('axBtn').click(); const c = q('result').className, want = AXT.tell(q('axWork').value, sp, /pass/.test(c), c.match(/tier-(.)/)[1]); if (q('result').querySelector('.aetherix-line').textContent !== want || +q('dc').value !== sp) axOk = false; }
+    ok('40 aetherix checks: always on the Spiritual DC, and the words match the result', axOk);
+    w = await load(); ok('without a Sentient, aetherix waits for a DC', q('axBtn').disabled); setDc(w); q('dc').dispatchEvent(new w.Event('input')); ok('then uses the DC entered', !q('axBtn').disabled && q('axSlab').options.length === 16);
     w = await go('Mersheep Eweings'); ok('a lineage without art shows a sigil', !!w.document.querySelector('#avatarSlot .av-sigil') && !w.document.querySelector('#avatarSlot img')); }
   console.log(checks.map(c => c.join('  ')).join('\n'));
   console.log('JS errors:', errors.length ? errors : 'none');
