@@ -326,9 +326,14 @@ From the sources (Introduction Edited, Aetherix Codex, Personal DC, Economy, Tec
 3. **Gangas and Doshis do not work with aetherix.** This overrides the looser wording in the Hex & Die app guide.
 4. Devices run on fudment crystals, with one price to acquire and another to use. Crystal Bank rates for 1 in-game Fuddy: 20 Type 1, 10 Type 2, 5 Type 3, 2 Type 4.
 READINGS, AWAITING RATIFICATION (`engine/aetherix.js`, the same file in all three apps):
-- The four frequency bands are the four DC bands (1-16, 17-32, 33-48, 49-64); a Sentient can only work slabs inside the band of their Spiritual DC.
 - A slab's frequency name is the Codex's beneficent core frequency for its hexagram, without the word "Magical".
 - Outcomes keep the ratified join table (6B). Aetherix adds no numbers of its own, and a crafted device's effect is the Game Master's word.
-- Ewelings are the three-eyed Eweings of Truesite. Elder, Luminary and Noble Ewelings and Mechanized Tinkerweaves have no homeland in the sources, so the Forge shows none.
+- Ewelings are the three-eyed Eweings of Truesite.
 - SentientHub offers the 37 personal and household devices that cost 20 in-game Fuddy or less. Fud and noxite devices are not offered.
-UNRULED: mechanical effects of devices; fud and noxite devices; crafting costs; SentientHub's canister still uses placeholder rates of 1/5/10/20 per crystal, which do not match item 4.
+UNRULED: fud and noxite devices; crafting costs; SentientHub's canister still uses placeholder rates of 1/5/10/20 per crystal, which do not match item 4.
+
+RATIFIED BY THE COMMANDER 2027-01-02:
+5. The four frequency bands are the four DC bands (1-16, 17-32, 33-48, 49-64). A Sentient works only slabs inside the band of their Spiritual DC.
+6. Elder, Luminary and Noble Ewelings have no homeland: they are the oldest, original, genetically stabilised lineages, akin to test-tube babies.
+7. Mechanized Tinkerweaves are not the Bicephalous Tinkerweaves. They too are a hybrid lineage, from ongoing tinkering with genetics and robotics in centres of high technology.
+8. What a device does in play is the Game Master's decision.
